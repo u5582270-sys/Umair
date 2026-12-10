@@ -1,0 +1,156 @@
+
+const $ = id => document.getElementById(id);
+
+const messages = $("messages");
+const input = $("userInput");
+const voiceType = $("voiceType");
+
+function showMessage(text, type = "bot") {
+  const box = document.createElement("div");
+  box.className = "bubble " + type;
+
+  const name = document.createElement("small");
+  name.textContent = type === "user" ? "YOU" : "JARVIS";
+
+  const p = document.createElement("p");
+  p.textContent = text;
+
+  box.append(name, p);
+  messages.appendChild(box);
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+
+  speechSynthesis.cancel();
+
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "hi-IN";
+  u.rate = 0.95;
+  u.pitch = voiceType.value === "female" ? 1.12 : 0.82;
+
+  speechSynthesis.speak(u);
+}
+
+function searchWeb(query) {
+  const url =
+    "https://www.google.com/search?q=" +
+    encodeURIComponent(query);
+
+  window.open(url, "_blank");
+}
+
+function answerQuestion(question) {
+  const q = question.toLowerCase();
+
+  if (q.includes("समय") || q.includes("time")) {
+    return "अभी का समय है " +
+      new Date().toLocaleTimeString("hi-IN");
+  }
+
+  if (q.includes("तारीख") || q.includes("date")) {
+    return "आज की तारीख है " +
+      new Date().toLocaleDateString("hi-IN");
+  }
+
+  if (q.includes("तुम कौन") || q.includes("who are you")) {
+    return "मैं JARVIS हूँ, आपका AI असिस्टेंट।";
+  }
+
+  if (q.includes("मदद") || q.includes("help")) {
+    return "आप मुझसे समय, तारीख और सामान्य सवाल पूछ सकते हैं।";
+  }
+
+  if (
+    q.includes("इलाका") ||
+    q.includes("area") ||
+    q.includes("आसपास") ||
+    q.includes("जगह")
+  ) {
+    searchWeb(question + " public information");
+    return "मैंने आपके सवाल की इंटरनेट सर्च खोली है।";
+  }
+
+  return null;
+}
+
+function processQuestion(question) {
+  if (!question.trim()) return;
+
+  showMessage(question, "user");
+  input.value = "";
+
+  const answer = answerQuestion(question);
+
+  const response = answer ||
+    "मुझे इस सवाल का जवाब देने के लिए असली AI Brain से जोड़ना बाकी है।";
+
+  showMessage(response);
+  speak(response);
+}
+
+$("chatForm").addEventListener("submit", event => {
+  event.preventDefault();
+  processQuestion(input.value);
+});
+
+$("testVoice").addEventListener("click", () => {
+  speak("नमस्ते, मैं JARVIS हूँ।");
+});
+
+$("stopVoice").addEventListener("click", () => {
+  speechSynthesis.cancel();
+  $("voiceStatus").textContent = "आवाज़ रोक दी गई।";
+});
+
+$("micButton").addEventListener("click", () => {
+  const Recognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!Recognition) {
+    $("voiceStatus").textContent =
+      "Voice Input इस ब्राउज़र में उपलब्ध नहीं है।";
+    return;
+  }
+
+  const recognition = new Recognition();
+  recognition.lang = "hi-IN";
+
+  $("voiceStatus").textContent = "JARVIS सुन रहा है...";
+
+  recognition.onresult = event => {
+    const spoken = event.results[0][0].transcript;
+    processQuestion(spoken);
+  };
+
+  recognition.onerror = () => {
+    $("voiceStatus").textContent = "आवाज़ समझ नहीं आई।";
+  };
+
+  recognition.start();
+});
+
+document.querySelectorAll("[data-command]")
+  .forEach(button => {
+    button.addEventListener("click", () => {
+      const command = button.dataset.command;
+
+      if (command === "area") {
+        processQuestion("इलाके की जानकारी खोजो");
+      }
+
+      if (command === "time") {
+        processQuestion("अभी समय क्या है?");
+      }
+
+      if (command === "search") {
+        const query = prompt("क्या खोजना चाहते हैं?");
+        if (query) searchWeb(query);
+      }
+
+      if (command === "help") {
+        processQuestion("मदद करो");
+      }
+    });
+  });
