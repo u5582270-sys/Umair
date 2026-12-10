@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JARVIS AI Assistant</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">J</div>
+        <div>
+          <b>J.A.R.V.I.S.</b>
+          <small>PERSONAL INTELLIGENCE</small>
+        </div>
+      </div>
+      <div class="system-status">● SYSTEM ONLINE</div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="orb">
+          <div class="orb-ring ring1"></div>
+          <div class="orb-ring ring2"></div>
+          <div class="core"><span>J</span></div>
+        </div>
+        <p class="eyebrow">YOUR PERSONAL AI ASSISTANT</p>
+        <h1>At your service.</h1>
+        <p class="subtitle">नमस्ते! मैं JARVIS हूँ। आपकी क्या मदद करूँ?</p>
+
+        <div class="voice-settings">
+          <label>VOICE</label>
+          <select id="voiceType">
+            <option value="female">Female voice</option>
+            <option value="male">Male voice</option>
+          </select>
+          <button id="testVoice">Test Voice</button>
+        </div>
+      </section>
+
+      <section class="dashboard">
+        <div class="chat card">
+          <h2>Conversation</h2>
+          <div id="messages" class="messages">
+            <div class="bubble bot">
+              <small>JARVIS</small>
+              <p>सिस्टम तैयार है। आप मुझसे बात कर सकते हैं।</p>
+            </div>
+          </div>
+
+          <form id="chatForm" class="composer">
+            <input id="userInput" placeholder="अपना सवाल लिखें...">
+            <button type="submit">SEND</button>
+          </form>
+
+          <div class="voice-controls">
+            <button id="micButton">🎙 बोलकर पूछें</button>
+            <button id="stopVoice">आवाज़ रोकें</button>
+          </div>
+          <p id="voiceStatus">माइक्रोफोन बंद है।</p>
+        </div>
+
+        <aside class="card tools">
+          <h2>Capabilities</h2>
+          <button class="tool" data-command="area">
+            Area Intelligence
+          </button>
+          <button class="tool" data-command="time">
+            Time & Date
+          </button>
+          <button class="tool" data-command="search">
+            Web Search
+          </button>
+          <button class="tool" data-command="help">
+            Help Center
+          </button>
+          <p>Privacy: माइक्रोफोन आपकी अनुमति से चलेगा।</p>
+        </aside>
+      </section>
+    </main>
+
+    <footer>JARVIS INTELLIGENCE SYSTEM</footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
